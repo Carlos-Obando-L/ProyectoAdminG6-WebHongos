@@ -118,10 +118,12 @@ export async function exportAllTablesToCSV() {
 /**
  * Exportación por tablas (GET /hongos/export-csv-zip): un ZIP con un CSV por
  * tabla, con las columnas tal como están en la base (Id UUID, llaves foráneas,
- * booleanos true/false, fechas ISO), sin unir las tablas entre sí.
+ * booleanos true/false, fechas ISO), sin unir las tablas entre sí. Cada CSV con
+ * datos empieza con BOM UTF-8 para que Excel muestre bien las tildes; el de una
+ * tabla sin filas queda vacío.
  *
- * El botón "Descargar CSV" ya no la usa: usa exportCombinedCSV() (más abajo).
- * Se conserva mientras se coordina con el equipo que la creó si se elimina.
+ * Es la que usa el botón "Descargar tablas (ZIP)". El botón "Descargar CSV"
+ * usa exportCombinedCSV() (más abajo).
  */
 export async function exportAllTablesToZip(res) {
   try {
@@ -147,13 +149,13 @@ export async function exportAllTablesToZip(res) {
 
       const data = await prisma[clientModelName].findMany();
       const csvContent = convertToCSV(data);
-      archive.append(csvContent, { name: `${modelName}.csv` });
+      archive.append(csvContent ? '\uFEFF' + csvContent : '', { name: `${modelName}.csv` });
     }
 
     await archive.finalize();
   } catch (error) {
     console.error('Error exporting CSV ZIP:', error);
-    res.status(500).json({ message: 'Error exporting CSV ZIP', error: error.message });
+    res.status(500).json({ message: 'Error al exportar el ZIP', error: error.message });
   }
 }
 
@@ -175,7 +177,9 @@ const COMBINED_EXPORT_SQL_PATH = path.join(__dirname, 'consultaExportacion.sql')
  *   - No incluye los Id internos (UUID) ni las llaves foráneas: usa los códigos
  *     heredados (IdHeredado) de aislamientos y colectas.
  *   - Booleanos como "Sí"/"No" y fechas de aislamiento como AAAA-MM-DD.
- *   - Empieza con BOM UTF-8 para que Excel muestre bien las tildes.
+ *
+ * Igual que los CSV del ZIP, empieza con BOM UTF-8 para que Excel muestre bien
+ * las tildes.
  *
  * Las columnas y su formato se definen en utils/consultaExportacion.sql.
  */

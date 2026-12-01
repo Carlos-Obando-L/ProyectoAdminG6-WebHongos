@@ -30,7 +30,7 @@
 --     - FechaAislamiento y FechaSalida: Prisma guarda los DateTime de SQLite
 --       como milisegundos desde 1970 (entero); se convierten con strftime.
 --     - Colectas.Fecha es texto y en la base mezcla AAAA-MM-DD y M/D/AAAA
---       (las importadas, formato estadounidense; ver RECOMENDACIONES 4.10).
+--       (las importadas, formato estadounidense, recomendado normalizar).
 --       La CTE fecha_colecta convierte las dos al exportar, sin tocar la
 --       base. Cualquier otro formato se exporta tal como está.
 --   * Los Id internos (UUID) y las llaves foráneas no se exportan: los Id solo

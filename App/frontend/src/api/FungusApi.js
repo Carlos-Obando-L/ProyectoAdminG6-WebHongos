@@ -139,7 +139,7 @@ export async function getAislamientos() {
 }
 
 // Descarga un ZIP con un CSV por tabla (GET /hongos/export-csv-zip).
-// El botón "Descargar CSV" ya no la usa: usa exportCombinedCSV() (más abajo).
+// Es la que usa el botón "Descargar tablas (ZIP)".
 export async function exportAllTablesToZip() {
 	try {
 
@@ -147,7 +147,7 @@ export async function exportAllTablesToZip() {
 
 		if (!res.ok) {
 			const errorData = await res.json().catch(() => null);
-			throw new Error(errorData?.message || "Error exporting CSV ZIP");
+			throw new Error(errorData?.message || "Error al exportar el ZIP");
 		}
 
 		const blob = await res.blob();
@@ -161,8 +161,8 @@ export async function exportAllTablesToZip() {
 		document.body.removeChild(link);
 		URL.revokeObjectURL(url);
 	} catch (error) {
-		console.error("Error exporting CSV ZIP:", error);
-		alert("Error exporting CSV ZIP: " + error.message);
+		console.error("Error al exportar el ZIP:", error);
+		alert("Error al exportar el ZIP: " + error.message);
 	}
 }
 
