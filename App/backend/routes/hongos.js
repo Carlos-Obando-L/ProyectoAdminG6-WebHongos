@@ -34,7 +34,7 @@ router.get("/", async (req, res) => {
 		try {
 			const raw = fs.readFileSync(dataPath, "utf-8");
 			const data = JSON.parse(raw);
-			
+
 			// Transformar JSON plano a estructura anidada para que el frontend funcione igual
 			const transformedData = data.map(item => ({
 				// ... (código omitido)
@@ -49,15 +49,15 @@ router.get("/", async (req, res) => {
 	}
 });
 
-// Exportación por tablas: ZIP con un CSV por tabla. El botón "Descargar CSV"
-// ya no la usa (usa /export-csv); se conserva mientras se coordina su retiro.
+// Exportación por tablas: ZIP con un CSV por tabla. La usa el botón
+// "Descargar tablas (ZIP)"; "Descargar CSV" usa /export-csv.
 router.get("/export-csv-zip", async (req, res) => {
 	try {
 		await exportAllTablesToZip(res);
 	} catch (error) {
 		console.error("Error exporting CSVs via ZIP API:", error);
 		if (!res.headersSent) {
-			res.status(500).json({ message: "Error exporting CSVs", error: error.message });
+			res.status(500).json({ message: "Error al exportar el ZIP", error: error.message });
 		}
 	}
 });
@@ -92,7 +92,7 @@ router.get("/:code", async (req, res) => {
 					}
 				},
 				Morfologias: true,
-				EnsayosBiologicos: true 
+				EnsayosBiologicos: true
 			}
 		});
 
@@ -105,7 +105,7 @@ router.get("/:code", async (req, res) => {
 	} catch (dbError) {
 		console.error("Error fetching from DB:", dbError);
 		res.status(500).json({ message: "Database error" });
-		/* 
+		/*
 		// FALLBACK JSON DESACTIVADO
 		console.warn("Fallo al buscar en BD o no encontrado, usando fallback JSON:", dbError.message);
 		try {
@@ -128,7 +128,7 @@ router.get("/:code", async (req, res) => {
 router.post("/colecta", async (req, res) => {
 	try {
 		const data = req.body;
-		
+
 		// Crear Coordenadas si existen
 		let idCoordenadas = null;
 		if (data.coordenadas && (data.coordenadas.latitud || data.coordenadas.longitud)) {
@@ -211,7 +211,7 @@ router.post("/aislamiento", async (req, res) => {
 		if (data.isNewColecta) {
 			// ... Repetir lógica de creación de colecta o llamar a servicio interno ...
 			// Por brevedad, asumimos que el frontend llama a /colecta primero o implementamos aquí:
-			
+
 			// (Implementación inline rápida para nueva colecta)
 			let idCoordenadas = null;
 			if (data.coordenadas && (data.coordenadas.latitud || data.coordenadas.longitud)) {
@@ -361,9 +361,9 @@ router.post("/hongo", async (req, res) => {
 			if (aislamiento) {
 				await prisma.aislamientos.update({
 					where: { id: aislamiento.id },
-					data: { 
+					data: {
 						idOrganismo: organismo.id
-					} 
+					}
 				});
 			} else {
 				console.warn(`No se encontró un aislamiento con idHeredado ${data.idRelacionado}`);
@@ -391,7 +391,7 @@ router.post("/hongo", async (req, res) => {
 router.post("/morfologia", async (req, res) => {
 	try {
 		const data = req.body;
-		
+
 		// Buscar aislamiento por idHeredado
 		const aislamiento = await prisma.aislamientos.findFirst({
 			where: { idHeredado: data.idRelacionado }
